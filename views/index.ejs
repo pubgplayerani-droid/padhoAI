@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/jpeg" href="/padhoRobot.jpeg">
+  <title>Padho AI | Subjects</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 system-ui, sans-serif;
+      --bg: #f3f6fb; --card: #fff; --ink: #172033; --muted: #5e6a7f;
+      --line: #dfe5ef; --input: #fff; --head: #f7f9fc; --green: #16803c;
+      background: var(--bg); color: var(--ink);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9da7b3;
+      --line: #30363d; --input: #0d1117; --head: #1c2128; --green: #238636;
+    }
+    * { box-sizing: border-box; }
+    body { max-width: 76rem; margin: auto; padding: 1.25rem; }
+    header, .card, .subject { background: var(--card); border: 1px solid var(--line); border-radius: .8rem; }
+    header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.2rem; animation: rise-in .45s ease both; }
+    h1 { margin: 0; font-size: 1.45rem; }
+    .home-brand { color: inherit; text-decoration: none; }
+    .headline-subtitle { color: var(--muted); font-size: .72em; font-weight: 550; }
+    h2 { margin: 0 0 .7rem; }
+    nav { display: flex; align-items: center; gap: .6rem; }
+    .card { margin-top: 1rem; padding: 1.2rem; box-shadow: 0 3px 12px #1018280a; animation: rise-in .5s ease both; }
+    .add-subject { display: grid; grid-template-columns: minmax(0, 2fr) minmax(8rem, 1fr) auto; gap: .6rem; }
+    input, button { font: inherit; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .55rem; }
+    input { min-width: 0; color: var(--ink); background: var(--input); }
+    button { color: var(--ink); background: var(--input); cursor: pointer; font-weight: 600; }
+    button:hover { filter: brightness(1.08); }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #58a6ff; outline-offset: 2px; }
+    .primary { color: white; background: #2563eb; border-color: #2563eb; }
+    .logout { color: white; background: #475569; border-color: #475569; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; padding: .5rem; }
+    .theme-toggle svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+    .theme-toggle .sun-icon { display: none; }
+    .theme-toggle .moon-icon { color: #6259dc; }
+    :root[data-theme="dark"] .theme-toggle { color: #ff6b6b; background: #32191c; border-color: #ef4444; }
+    :root[data-theme="dark"] .theme-toggle .sun-icon { display: block; }
+    :root[data-theme="dark"] .theme-toggle .moon-icon { display: none; }
+    a { color: #2563eb; }
+    .subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+    .subject { display: block; padding: 1.1rem; color: var(--ink); text-decoration: none; box-shadow: 0 3px 12px #1018280a; animation: rise-in .45s ease both; animation-delay: calc(var(--card-index) * 65ms); transition: transform .18s, box-shadow .18s; }
+    .subject:hover { transform: translateY(-4px); box-shadow: 0 12px 24px #10182818; }
+    .subject h3 { margin: 0 0 .3rem; font-size: 1.15rem; }
+    .subject p { color: var(--muted); margin: .25rem 0; }
+    .subject-cta { display: inline-block; margin-top: .65rem; color: #2563eb; font-weight: 650; }
+    .subject:focus-visible { outline: 3px solid #58a6ff; outline-offset: 3px; }
+    progress { width: 100%; height: .9rem; accent-color: var(--green); }
+    .error { color: #c9372c; }
+    .empty { color: var(--muted); padding: 1.5rem; border: 1px dashed var(--line); border-radius: .7rem; text-align: center; }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 36rem) {
+      body { padding: .75rem; }
+      header { align-items: flex-start; flex-direction: column; }
+      nav { width: 100%; }
+      .add-subject { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><a class="home-brand" href="/">Padho AI</a> <span class="headline-subtitle">| My study subjects</span></h1>
+    <nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
+        <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
+      <form method="post" action="/logout"><button class="logout">Log out</button></form>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Add a subject</h2>
+      <p>Create a subject first, then add its topics and page ranges.</p>
+      <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+      <form class="add-subject" method="post" action="/subjects">
+        <input name="name" placeholder="Subject name" required maxlength="120">
+        <input name="totalPages" type="number" placeholder="Total pages" aria-label="Total pages" min="1" max="10000" required>
+        <button class="primary">Create subject</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Your subjects</h2>
+      <% if (subjects.length) { %>
+        <div class="subject-grid">
+          <% subjects.forEach((subject, index) => { %>
+            <a class="subject" href="/subjects/<%= subject.id %>" style="--card-index: <%= index %>">
+              <h3><%= subject.name %></h3>
+              <p><%= subject.stats.completed %> of <%= subject.stats.total %> topics complete</p>
+              <progress max="100" value="<%= subject.stats.percentage %>" aria-label="<%= subject.stats.percentage %>% of topics complete"></progress>
+              <p><%= subject.stats.pagesCovered %> of <%= subject.totalPages %> pages covered</p>
+              <span class="subject-cta">Open tracker &rarr;</span>
+            </a>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="empty">No subjects yet. Create one above to get started.</p>
+      <% } %>
+    </section>
+  </main>
+
+  <%- include("footer") %>
+  <script>
+    const themeButton = document.getElementById("theme-toggle");
+    const savedTheme = localStorage.getItem("study-tracker-theme");
+    if (savedTheme === "dark") document.documentElement.dataset.theme = "dark";
+    function updateThemeButton() {
+      const isDark = document.documentElement.dataset.theme === "dark";
+      themeButton.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+      themeButton.title = `Switch to ${isDark ? "light" : "dark"} mode`;
+      themeButton.setAttribute("aria-pressed", String(isDark));
+    }
+    themeButton.addEventListener("click", () => {
+      const isDark = document.documentElement.dataset.theme !== "dark";
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+      localStorage.setItem("study-tracker-theme", isDark ? "dark" : "light");
+      updateThemeButton();
+    });
+    updateThemeButton();
+  </script>
+</body>
+</html>

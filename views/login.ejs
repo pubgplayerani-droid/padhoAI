@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a33">
+  <link rel="icon" type="image/jpeg" href="/padhoRobot.jpeg">
+  <title>Padho AI | <%= mode === "signup" ? "Create account" : "Sign in" %></title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 system-ui, sans-serif;
+      --ink: #172033; --muted: #64748b; --line: #dce5f1;
+      --blue: #3569ed; --green: #2fb38b;
+      background: #f3f6fc; color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; min-height: 100svh; margin: 0; padding: 1.5rem;
+      display: grid; place-items: center; overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 8% 12%, #dce7ff 0, transparent 32%),
+        radial-gradient(ellipse at 90% 90%, #d5f5ec 0, transparent 34%),
+        #f3f6fc;
+    }
+    .shell {
+      width: min(100%, 74rem); min-height: min(48rem, calc(100svh - 3rem));
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(21rem, .85fr);
+      overflow: hidden; border: 1px solid #fff; border-radius: 1.6rem;
+      background: #ffffffc9; box-shadow: 0 28px 80px #1c31521c;
+      animation: arrive .7s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .hero {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 40rem; overflow: hidden; padding: clamp(2rem, 5vw, 4.5rem);
+      color: #f7f9ff;
+      background:
+        radial-gradient(ellipse at 88% 10%, #445da1 0, transparent 34%),
+        linear-gradient(145deg, #111a33, #18284a 62%, #183b52);
+    }
+    .hero::before, .hero::after {
+      content: ""; position: absolute; border: 1px solid #ffffff13; border-radius: 50%;
+      pointer-events: none; animation: drift 12s ease-in-out infinite alternate;
+    }
+    .hero::before { width: 28rem; height: 28rem; right: -13rem; top: 16%; }
+    .hero::after { width: 20rem; height: 20rem; right: -8rem; top: 28%; animation-delay: -5s; }
+    .brand, .hero-copy, .preview, .hero-foot { position: relative; z-index: 1; }
+    .brand { display: flex; align-items: center; gap: .75rem; font-size: 1.15rem; font-weight: 750; letter-spacing: -.02em; }
+    .brand-logo { width: 2.8rem; height: 2.8rem; border-radius: .75rem; object-fit: cover; box-shadow: 0 8px 24px #07112670; }
+    .eyebrow { margin: 0 0 .8rem; color: #9dc9ff; font-size: .75rem; font-weight: 750; letter-spacing: .16em; }
+    .hero h1 { max-width: 34rem; margin: 0; font-size: clamp(2.4rem, 5vw, 4.35rem); line-height: 1.05; letter-spacing: -.055em; }
+    .hero-copy > p:last-child { max-width: 31rem; margin: 1.2rem 0 0; color: #c1cce1; font-size: 1.05rem; }
+    .preview {
+      width: min(100%, 29rem); padding: 1.2rem; border: 1px solid #ffffff24;
+      border-radius: 1rem; background: #ffffff0d; box-shadow: 0 18px 45px #06112440;
+      backdrop-filter: blur(12px); transform: rotate(-1.5deg);
+      animation: float-card 6s ease-in-out infinite alternate;
+    }
+    .preview-head { display: flex; justify-content: space-between; gap: .8rem; color: #e8edfa; font-size: .88rem; font-weight: 650; }
+    .preview-head span:last-child { color: #82e1be; }
+    .mini-grid { display: grid; grid-template-columns: repeat(15, 1fr); gap: .35rem; margin-top: 1rem; }
+    .mini-grid i { aspect-ratio: 1; border-radius: 3px; background: #ffffff17; }
+    .mini-grid i:nth-child(3n), .mini-grid i:nth-child(5n + 1), .mini-grid i:nth-child(7n + 2) { background: #38b88b; }
+    .preview-stats { display: flex; gap: 1.25rem; margin-top: 1rem; color: #bdc9df; font-size: .82rem; }
+    .preview-stats b { display: block; color: white; font-size: 1rem; }
+    .hero-foot { margin-top: 1.5rem; color: #aab8d1; font-size: .82rem; }
+    .auth-side { display: grid; place-items: center; padding: clamp(1.5rem, 4vw, 3rem); }
+    .auth-card { width: min(100%, 24rem); animation: arrive .75s .1s both; }
+    .mobile-brand { display: none; }
+    h2 { margin: 0; font-size: 1.8rem; letter-spacing: -.04em; }
+    .subtitle { margin: .4rem 0 1.5rem; color: var(--muted); }
+    label { display: block; margin: .95rem 0 .35rem; font-size: .9rem; font-weight: 650; }
+    input, button {
+      width: 100%; padding: .75rem .85rem; border: 1px solid var(--line);
+      border-radius: .65rem; font: inherit;
+    }
+    input { color: var(--ink); background: #fbfdff; transition: border-color .2s, box-shadow .2s; }
+    input:focus { outline: none; border-color: #7093f6; box-shadow: 0 0 0 4px #3569ed1c; }
+    button {
+      margin-top: 1.25rem; border: 0; color: white;
+      background: linear-gradient(100deg, #3569ed, #624ce5);
+      box-shadow: 0 8px 18px #3569ed35; cursor: pointer; font-weight: 700;
+      transition: transform .18s, box-shadow .18s, filter .18s;
+    }
+    button:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 12px 24px #3569ed40; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #7da4ff; outline-offset: 3px; }
+    .switch { margin: 1.2rem 0 0; color: var(--muted); text-align: center; font-size: .92rem; }
+    a { color: #315ed0; font-weight: 650; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    [role="alert"] { margin: 1rem 0 0; color: #b42318; font-weight: 600; }
+    .safe-note { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-top: 1.5rem; color: var(--muted); font-size: .8rem; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(-18px, 16px); } }
+    @keyframes float-card { from { transform: rotate(-1.5deg) translateY(0); } to { transform: rotate(-.5deg) translateY(-7px); } }
+    @media (max-width: 54rem) {
+      body { padding: .75rem; }
+      .shell { max-width: 34rem; min-height: unset; grid-template-columns: 1fr; }
+      .hero { display: none; }
+      .auth-side { padding: 2rem 1.5rem; }
+      .mobile-brand { display: flex; align-items: center; gap: .65rem; margin-bottom: 2rem; color: #21365f; font-weight: 750; }
+      .mobile-brand .brand-logo { width: 2.4rem; height: 2.4rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero" aria-label="Padho AI study tracker">
+      <div class="brand"><img class="brand-logo" src="/padhoRobot.jpeg" alt="">Padho AI</div>
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR PERSONAL STUDY SPACE</p>
+        <h1>Make every study session count.</h1>
+        <p>Organize subjects, track topics, and watch your page-by-page progress grow.</p>
+      </div>
+      <div class="preview" aria-hidden="true">
+        <div class="preview-head"><span>This week's progress</span><span>Keep it up</span></div>
+        <div class="mini-grid"><% for (let cell = 0; cell < 90; cell++) { %><i></i><% } %></div>
+        <div class="preview-stats"><span><b>90</b>pages to master</span><span><b>1 step</b>at a time</span></div>
+      </div>
+      <p class="hero-foot">A little progress each day adds up.</p>
+    </section>
+
+    <main class="auth-side">
+      <div class="auth-card">
+        <div class="mobile-brand"><img class="brand-logo" src="/padhoRobot.jpeg" alt="">Padho AI</div>
+        <h2><%= mode === "signup" ? "Create your account" : "Welcome back" %></h2>
+        <p class="subtitle"><%= mode === "signup" ? "Set up your personal study space." : "Sign in to pick up where you left off." %></p>
+        <% if (error) { %><p role="alert"><%= error %></p><% } %>
+        <form method="post" action="<%= mode === 'signup' ? '/signup' : '/login' %>">
+          <label for="username">Username</label>
+          <input id="username" type="text" name="username" placeholder="3-30 characters" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9._-]{3,30}" autofocus>
+          <label for="password">Password</label>
+          <input id="password" type="password" name="password" placeholder="<%= mode === 'signup' ? 'At least 8 characters' : 'Your password' %>" autocomplete="<%= mode === 'signup' ? 'new-password' : 'current-password' %>" required <%= mode === 'signup' ? 'minlength="8" maxlength="128"' : '' %>>
+          <% if (mode === "signup") { %>
+            <label for="confirm-password">Confirm password</label>
+            <input id="confirm-password" type="password" name="confirmPassword" placeholder="Type your password again" autocomplete="new-password" required minlength="8" maxlength="128">
+          <% } %>
+          <button type="submit"><%= mode === "signup" ? "Create account" : "Sign in" %></button>
+        </form>
+        <p class="switch">
+          <% if (mode === "signup") { %>
+            Already have an account? <a href="/login">Sign in</a>
+          <% } else { %>
+            New to Padho AI? <a href="/signup">Create an account</a>
+          <% } %>
+        </p>
+      </div>
+    </main>
+  </div>
+  <%- include("footer") %>
+</body>
+</html>
