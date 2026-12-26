@@ -169,6 +169,11 @@ app.post("/subjects", async (req, res) => {
 
 app.get("/subjects/:id", async (req, res) => renderSubject(res, req.params.id, req.user.id));
 
+app.post("/subjects/:id/delete", async (req, res) => {
+  if (!await db.deleteSubject(req.params.id, req.user.id)) return res.sendStatus(404);
+  res.redirect("/");
+});
+
 app.post("/subjects/:id/topics", async (req, res) => {
   const title = String(req.body?.title || "").trim();
   if (!title || title.length > 120) {

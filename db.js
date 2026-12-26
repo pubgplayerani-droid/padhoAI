@@ -224,6 +224,14 @@ async function deleteTopic(subjectId, ownerId, topicId) {
   return result.modifiedCount === 1;
 }
 
+async function deleteSubject(subjectId, ownerId) {
+  const _id = objectId(subjectId);
+  const _ownerId = objectId(ownerId);
+  if (!_id || !_ownerId) return false;
+  const result = await collection().deleteOne({ _id, ownerId: _ownerId });
+  return result.deletedCount === 1;
+}
+
 function getStats(subject) {
   const topics = subject.topics || [];
   const completed = topics.filter(topic => topic.done).length;
@@ -268,5 +276,6 @@ module.exports = {
   addTopic,
   toggleTopic,
   deleteTopic,
+  deleteSubject,
   getStats
 };

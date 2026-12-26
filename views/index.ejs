@@ -45,8 +45,11 @@
     :root[data-theme="dark"] .theme-toggle .moon-icon { display: none; }
     a { color: #2563eb; }
     .subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-top: 1rem; }
-    .subject { display: block; padding: 1.1rem; color: var(--ink); text-decoration: none; box-shadow: 0 3px 12px #1018280a; animation: rise-in .45s ease both; animation-delay: calc(var(--card-index) * 65ms); transition: transform .18s, box-shadow .18s; }
+    .subject { position: relative; display: block; padding: 1.1rem; color: var(--ink); text-decoration: none; box-shadow: 0 3px 12px #1018280a; animation: rise-in .45s ease both; animation-delay: calc(var(--card-index) * 65ms); transition: transform .18s, box-shadow .18s; }
     .subject:hover { transform: translateY(-4px); box-shadow: 0 12px 24px #10182818; }
+    .subject-content { display: block; padding-bottom: 2.8rem; color: inherit; text-decoration: none; }
+    .subject-delete { position: absolute; right: 1.1rem; bottom: 1.1rem; }
+    .delete { color: white; background: #c9372c; border-color: #c9372c; }
     .subject h3 { margin: 0 0 .3rem; font-size: 1.15rem; }
     .subject p { color: var(--muted); margin: .25rem 0; }
     .subject-cta { display: inline-block; margin-top: .65rem; color: #2563eb; font-weight: 650; }
@@ -95,13 +98,18 @@
       <% if (subjects.length) { %>
         <div class="subject-grid">
           <% subjects.forEach((subject, index) => { %>
-            <a class="subject" href="/subjects/<%= subject.id %>" style="--card-index: <%= index %>">
-              <h3><%= subject.name %></h3>
-              <p><%= subject.stats.completed %> of <%= subject.stats.total %> topics complete</p>
-              <progress max="100" value="<%= subject.stats.percentage %>" aria-label="<%= subject.stats.percentage %>% of topics complete"></progress>
-              <p><%= subject.stats.pagesCovered %> of <%= subject.totalPages %> pages covered</p>
-              <span class="subject-cta">Open tracker &rarr;</span>
-            </a>
+            <article class="subject" style="--card-index: <%= index %>">
+              <a class="subject-content" href="/subjects/<%= subject.id %>">
+                <h3><%= subject.name %></h3>
+                <p><%= subject.stats.completed %> of <%= subject.stats.total %> topics complete</p>
+                <progress max="100" value="<%= subject.stats.percentage %>" aria-label="<%= subject.stats.percentage %>% of topics complete"></progress>
+                <p><%= subject.stats.pagesCovered %> of <%= subject.totalPages %> pages covered</p>
+                <span class="subject-cta">Open tracker &rarr;</span>
+              </a>
+              <form class="subject-delete" method="post" action="/subjects/<%= subject.id %>/delete" onsubmit="return confirm('Delete this subject and all of its topics?')">
+                <button class="delete" type="submit">Delete</button>
+              </form>
+            </article>
           <% }) %>
         </div>
       <% } else { %>
