@@ -65,7 +65,7 @@ function parsePageRanges(value, totalPages) {
     if (!match) throw new Error("Enter pages as numbers or ranges, e.g. 1-5, 8.");
     const start = Number(match[1]);
     const end = match[2] ? Number(match[2]) : start;
-    if (start < 1 || end < start || end > totalPages) {
+    if (start < 1 || end < start || (totalPages && end > totalPages)) {
       throw new Error(`Page ranges must be between 1 and ${totalPages}.`);
     }
     return [start, end];
@@ -156,9 +156,10 @@ app.use(uploadRoutes({ renderHome, parsePageRanges }));
 
 app.post("/subjects", async (req, res) => {
   const name = String(req.body?.name || "").trim();
-  const totalPages = Number(req.body?.totalPages);
-  if (!name || name.length > 120 || !Number.isSafeInteger(totalPages) || totalPages < 1 || totalPages > 10000) {
-    return renderHome(res, req.user.id, "Enter a subject name and a page count from 1 to 10,000.", 400);
+  const pageText = String(req.body?.totalPages || "").trim();
+  const totalPages = pageText ? Number(pageText) : null;
+  if (!name || name.length > 120 || (totalPages !== null && (!Number.isSafeInteger(totalPages) || totalPages < 1 || totalPages > 10000))) {
+    return renderHome(res, req.user.id, "Enter a subject name and, optionally, a page count from 1 to 10,000.", 400);
   }
 
   try {

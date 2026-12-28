@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Padho AI | Review PDF</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; --bg:#f3f6fb; --card:#fff; --ink:#172033; --muted:#5e6a7f; --line:#dfe5ef; --input:#fff; }
+    :root[data-theme="dark"] { color-scheme: dark; --bg:#0d1117; --card:#161b22; --ink:#e6edf3; --muted:#9da7b3; --line:#30363d; --input:#0d1117; }
+    * { box-sizing: border-box; }
+    body { max-width: 76rem; margin: auto; padding: 1.25rem; background: var(--bg); color: var(--ink); }
+    header, .card { background: var(--card); border: 1px solid var(--line); border-radius: .8rem; padding: 1.2rem; }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    h1, h2 { margin: 0 0 .7rem; }
+    h1 a { color: inherit; text-decoration: none; }
+    .card { margin-top: 1rem; }
+    input, button { font: inherit; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .55rem; }
+    input { min-width: 0; color: var(--ink); background: var(--input); }
+    button { cursor: pointer; font-weight: 600; }
+    .details { display: grid; grid-template-columns: 2fr 1fr; gap: .6rem; }
+    .topic { display: grid; grid-template-columns: auto minmax(0, 2fr) minmax(8rem, 1fr) auto; align-items: center; gap: .6rem; margin-top: .6rem; }
+    .primary { color: white; background: #2563eb; border-color: #2563eb; }
+    .delete { color: white; background: #c9372c; border-color: #c9372c; }
+    .error { color: #c9372c; }
+    .actions { display: flex; gap: .6rem; margin-top: 1rem; }
+    @media (max-width: 36rem) {
+      body { padding: .75rem; }
+      .details, .topic { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header><h1><a href="/">Padho AI</a> | Review PDF</h1></header>
+  <main class="card">
+    <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+    <form method="post" action="/upload/save" id="review-form">
+      <h2>Subject</h2>
+      <div class="details">
+        <input name="name" placeholder="Subject name" value="<%= subject %>" required maxlength="120" aria-label="Subject name">
+        <input name="totalPages" type="number" value="<%= totalPages %>" min="1" max="10000" required aria-label="Total pages">
+      </div>
+      <h2 style="margin-top:1rem">Topics</h2>
+      <div id="topics">
+        <% topics.forEach((topic, index) => { %>
+          <div class="topic">
+            <input type="checkbox" name="topics[<%= index %>][keep]" <%= topic.keep === false ? "" : "checked" %> aria-label="Keep topic">
+            <input name="topics[<%= index %>][title]" value="<%= topic.title %>" maxlength="120" placeholder="Topic name" required>
+            <input name="topics[<%= index %>][pages]" value="<%= topic.pages %>" placeholder="Pages: 1-5, 8" aria-label="Page ranges">
+          </div>
+        <% }) %>
+      </div>
+      <div class="actions">
+        <button class="primary" type="submit">Save subject</button>
+        <button type="button" onclick="location.href='/'">Cancel</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

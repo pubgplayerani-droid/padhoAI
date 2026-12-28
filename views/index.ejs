@@ -88,8 +88,17 @@
       <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
       <form class="add-subject" method="post" action="/subjects">
         <input name="name" placeholder="Subject name" required maxlength="120">
-        <input name="totalPages" type="number" placeholder="Total pages" aria-label="Total pages" min="1" max="10000" required>
+        <input name="totalPages" type="number" placeholder="Total pages (optional)" aria-label="Total pages (optional)" min="1" max="10000">
         <button class="primary">Create subject</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Create from a PDF</h2>
+      <p>Upload notes or an assignment (up to 20 MB). It is read locally with OCR, and the temporary PDF is deleted after extraction. You can then review the subject and topics.</p>
+      <form method="post" action="/upload" enctype="multipart/form-data" onsubmit="const b = this.querySelector('button'); b.disabled = true; b.textContent = 'Reading PDF…'">
+        <input type="file" name="pdf" accept="application/pdf" aria-label="PDF file" required>
+        <button class="primary">Find topics</button>
       </form>
     </section>
 
@@ -103,7 +112,7 @@
                 <h3><%= subject.name %></h3>
                 <p><%= subject.stats.completed %> of <%= subject.stats.total %> topics complete</p>
                 <progress max="100" value="<%= subject.stats.percentage %>" aria-label="<%= subject.stats.percentage %>% of topics complete"></progress>
-                <p><%= subject.stats.pagesCovered %> of <%= subject.totalPages %> pages covered</p>
+                <p><%= subject.totalPages ? `${subject.stats.pagesCovered} of ${subject.totalPages} pages covered` : "Page count not set" %></p>
                 <span class="subject-cta">Open tracker &rarr;</span>
               </a>
               <form class="subject-delete" method="post" action="/subjects/<%= subject.id %>/delete" onsubmit="return confirm('Delete this subject and all of its topics?')">
