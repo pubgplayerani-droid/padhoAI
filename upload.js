@@ -3,7 +3,7 @@ const multer = require("multer");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const db = require("../db");
+const db = require("./db");
 const { extractTopics } = require("./ocr");
 
 const DAILY_LIMIT = 10;
