@@ -101,16 +101,20 @@
       <h2><%= subject.name %> progress</h2>
       <div class="metric"><span>Topics completed</span><strong><%= subject.stats.completed %> / <%= subject.stats.total %> (<%= subject.stats.percentage %>%)</strong></div>
       <progress max="100" value="<%= subject.stats.percentage %>" aria-label="<%= subject.stats.percentage %>% of topics complete"></progress>
-      <div class="metric"><span>Pages covered</span><strong><%= subject.stats.pagesCovered %> / <%= subject.totalPages %></strong></div>
-      <progress max="<%= subject.totalPages %>" value="<%= Math.min(subject.stats.pagesCovered, subject.totalPages) %>" aria-label="<%= subject.stats.pagesCovered %> of <%= subject.totalPages %> pages covered"></progress>
-      <p>Each square is one page in this subject.</p>
-      <div class="page-grid" role="img" aria-label="Page coverage map: <%= subject.stats.pagesCovered %> of <%= subject.totalPages %> pages covered">
-        <% for (let page = 1; page <= subject.totalPages; page++) { %>
-          <span class="page-cell <%= subject.coveredPageSet.has(page) ? 'covered' : '' %>"
-            title="Page <%= page %><%= subject.coveredPageSet.has(page) ? ' - covered' : ' - not covered' %>"></span>
-        <% } %>
-      </div>
-      <div class="legend"><span class="page-cell covered" aria-hidden="true" style="width: .8rem"></span> Covered <span class="page-cell" aria-hidden="true" style="width: .8rem; margin-left: .5rem"></span> Not yet covered</div>
+      <% if (subject.totalPages) { %>
+        <div class="metric"><span>Pages covered</span><strong><%= subject.stats.pagesCovered %> / <%= subject.totalPages %></strong></div>
+        <progress max="<%= subject.totalPages %>" value="<%= Math.min(subject.stats.pagesCovered, subject.totalPages) %>" aria-label="<%= subject.stats.pagesCovered %> of <%= subject.totalPages %> pages covered"></progress>
+        <p>Each square is one page in this subject.</p>
+        <div class="page-grid" role="img" aria-label="Page coverage map: <%= subject.stats.pagesCovered %> of <%= subject.totalPages %> pages covered">
+          <% for (let page = 1; page <= subject.totalPages; page++) { %>
+            <span class="page-cell <%= subject.coveredPageSet.has(page) ? 'covered' : '' %>"
+              title="Page <%= page %><%= subject.coveredPageSet.has(page) ? ' - covered' : ' - not covered' %>"></span>
+          <% } %>
+        </div>
+        <div class="legend"><span class="page-cell covered" aria-hidden="true" style="width: .8rem"></span> Covered <span class="page-cell" aria-hidden="true" style="width: .8rem; margin-left: .5rem"></span> Not yet covered</div>
+      <% } else { %>
+        <p>No total page count set.</p>
+      <% } %>
     </section>
 
     <main class="card">
