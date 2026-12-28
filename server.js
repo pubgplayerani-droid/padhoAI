@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const db = require("./db");
 const auth = require("./auth");
 const { ensureNetworking } = require("./seed");
+const uploadRoutes = require("./padhoAI/upload");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -18,6 +19,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-IN", {
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.static(path.join(__dirname, "public")));
+app.use("/upload/save", express.urlencoded({ extended: true, limit: "64kb" }));
 app.use(express.urlencoded({ extended: false, limit: "8kb" }));
 
 function getToken(req) {
@@ -150,6 +152,7 @@ app.post("/logout", async (req, res) => {
 });
 
 app.get("/", async (req, res) => renderHome(res, req.user.id));
+app.use(uploadRoutes({ renderHome, parsePageRanges }));
 
 app.post("/subjects", async (req, res) => {
   const name = String(req.body?.name || "").trim();
