@@ -4,7 +4,7 @@ const crypto = require("crypto");
 const db = require("./db");
 const auth = require("./auth");
 const { ensureNetworking } = require("./seed");
-const uploadRoutes = require("./padhoAI/upload");
+const uploadRoutes = require("./upload");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
